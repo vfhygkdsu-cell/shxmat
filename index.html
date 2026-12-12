@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHESS MASTER — Onlayn shaxmat o‘yini</title>
+<meta name="description" content="CHESS MASTER — kompyuterga qarshi yoki ikki kishilik shaxmat, masalalar, o‘rganish va reyting.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{serif:['"Playfair Display"','serif'],sans:['Inter','system-ui','sans-serif']}}}}</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#07070a;--fg:#f5f1e6;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.12);--mu:rgba(245,241,230,.62);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7f4ec;--fg:#15130d;--card:#fff;--bd:rgba(0,0,0,.12);--mu:rgba(21,19,13,.62);color-scheme:light}}
+:root[data-theme="light"]{--bg:#f7f4ec;--fg:#15130d;--card:#fff;--bd:rgba(0,0,0,.12);--mu:rgba(21,19,13,.62);color-scheme:light}
+:root[data-theme="dark"]{--bg:#07070a;--fg:#f5f1e6;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.12);--mu:rgba(245,241,230,.62)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;transition:background .4s,color .4s}
+.gt{background:linear-gradient(110deg,#a8841c,#f3d98b 45%,#d4af37 70%,#a8841c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:1.25rem;backdrop-filter:blur(14px)}
+.mu{color:var(--mu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.4rem;border-radius:999px;font-weight:500;font-size:.9rem;cursor:pointer;border:1px solid transparent;transition:all .3s;color:inherit}
+.btn:hover{transform:translateY(-2px)}.btn:disabled{opacity:.4;pointer-events:none}
+.bg{background:linear-gradient(110deg,#b8932a,#f3d98b,#d4af37);color:#000}.bg:hover{box-shadow:0 10px 30px -8px rgba(212,175,55,.7)}
+.bo{border-color:rgba(212,175,55,.7)}.bo:hover{background:rgba(212,175,55,.14)}
+.sg{padding:.55rem 1.1rem;border-radius:999px;border:1px solid var(--bd);cursor:pointer;font-size:.85rem;transition:all .25s;background:transparent;color:inherit}
+.sg.on{background:#d4af37;color:#000;border-color:#d4af37}
+.bd{--s:min(94vw,64vh,540px);width:var(--s);height:var(--s);display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #d4af37,0 30px 70px -20px rgba(0,0,0,.6)}
+.sq{position:relative;display:grid;place-items:center;font-size:calc(var(--s)/8*.8);line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none}
+.sl{background:#ead9a7}.sd{background:#8b6a2b}
+.last{box-shadow:inset 0 0 0 100px rgba(212,175,55,.5)}.sel{box-shadow:inset 0 0 0 100px rgba(255,215,0,.65)}.hint{box-shadow:inset 0 0 0 100px rgba(80,200,120,.55)}.chk{box-shadow:inset 0 0 22px 8px #e11d1d}
+.dot::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.3)}
+.cap::after{width:88%;height:88%;background:none;border:4px solid rgba(0,0,0,.35)}
+.pw{color:#fff;text-shadow:0 0 2px #000,0 2px 3px #000}.pb{color:#15110a;text-shadow:0 0 2px #f3d98b,0 0 1px #d4af37}
+.pc{animation:pop .25s}
+.co{position:absolute;font-size:10px;line-height:1;opacity:.7;font-weight:600;color:#3a2a0a}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-24px) rotate(4deg)}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.pg{animation:up .6s cubic-bezier(.2,.7,.2,1)}
+input{background:transparent;border:1px solid var(--bd);border-radius:12px;padding:.7rem 1rem;color:inherit;font:inherit;outline:none}input:focus{border-color:#d4af37}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;const h=htm.bind(React.createElement);
+const GL={p:"\u265F\uFE0E",n:"\u265E\uFE0E",b:"\u265D\uFE0E",r:"\u265C\uFE0E",q:"\u265B\uFE0E",k:"\u265A\uFE0E"};
+const V={p:100,n:320,b:330,r:500,q:900,k:0},LV=["Oson","Oʻrta","Qiyin","Ekspert"],LR=[800,1200,1600,2000];
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ac;const tone=(f,d,t="sine",v=.08)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
+const SF={m:()=>tone(520,.12,"triangle"),c:()=>tone(300,.18,"square",.05),k:()=>{tone(700,.15);setTimeout(()=>tone(880,.2),120)},e:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.3),i*160))};
+/* ---- AI ---- */
+function ev(g){let s=0;const b=g.board();for(let i=0;i<8;i++)for(let j=0;j<8;j++){const c=b[i][j];if(!c)continue;let v=V[c.type]+(c.type==="k"?0:(3.5-Math.max(Math.abs(i-3.5),Math.abs(j-3.5)))*8)+(c.type==="p"?(c.color==="w"?6-i:i-1)*6:0);s+=c.color==="w"?v:-v}return s}
+const cv=m=>m.captured?V[m.captured]*10-V[m.piece]:0;
+function srch(g,d,a,b,t){if(Date.now()>t)throw 0;const ms=g.moves({verbose:true}),w=g.turn()==="w";if(!ms.length)return g.in_check()?(w?-99999-d:99999+d):0;if(!d)return ev(g);ms.sort((x,y)=>cv(y)-cv(x));let r=w?-1e9:1e9;for(const m of ms){g.move(m);const s=srch(g,d-1,a,b,t);g.undo();if(w){r=Math.max(r,s);a=Math.max(a,s)}else{r=Math.min(r,s);b=Math.min(b,s)}if(b<=a)break}return r}
+function best(fen,l){const g=new Chess(fen),ms=g.moves({verbose:true});if(!ms.length)return null;const w=g.turn()==="w",md=[1,2,3,4][l],t=Date.now()+[300,900,2200,3800][l],nz=[160,50,0,0][l];let pk=ms[0];
+for(let d=1;d<=md;d++){let bm=null,bs=w?-1e9:1e9;try{for(const m of ms){g.move(m);const s=srch(g,d-1,-1e9,1e9,t)+Math.random()*nz;g.undo();if(w?s>bs:s<bs){bs=s;bm=m}}}catch(e){break}if(bm){pk=bm;ms.sort((x,y)=>x===pk?-1:y===pk?1:0)}}return pk}
+/* ---- Board ---- */
+function Board({g,flip,sel,tg=[],last,onSq,hint=[]}){
+  const b=g.board(),o=flip?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];let ks=null;
+  if(g.in_check())for(let i=0;i<8;i++)for(let j=0;j<8;j++){const c=b[i][j];if(c&&c.type==="k"&&c.color===g.turn())ks="abcdefgh"[j]+(8-i)}
+  return h`<div class="bd">${o.map((i,ri)=>o.map((j,ci)=>{const sq="abcdefgh"[j]+(8-i),p=b[i][j],isT=tg.includes(sq);
+    const cl="sq "+((i+j)%2?"sd":"sl")+(last&&(last.from===sq||last.to===sq)?" last":"")+(sel===sq?" sel":"")+(hint.includes(sq)?" hint":"")+(ks===sq?" chk":"")+(isT?(p?" dot cap":" dot"):"");
+    return h`<div key=${sq} class=${cl} onClick=${()=>onSq&&onSq(sq)}>${ci===0&&h`<span class="co" style=${{left:3,top:3}}>${8-i}</span>`}${ri===7&&h`<span class="co" style=${{right:3,bottom:2}}>${"abcdefgh"[j]}</span>`}${p&&h`<span class=${(p.color==="w"?"pw":"pb")+(last&&last.to===sq?" pc":"")}>${GL[p.type]}</span>`}</div>`}))}</div>`;
+}
+const Seg=({o,v,on})=>h`<div class="flex flex-wrap gap-2">${o.map(([k,l])=>h`<button key=${k} class=${"sg"+(v===k?" on":"")} onClick=${()=>on(k)}>${l}</button>`)}</div>`;
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+/* ---- Game ---- */
+function Game({cfg,sfx,onEnd,restart,name}){
+  const gr=useRef();if(!gr.current)gr.current=new Chess();const g=gr.current;
+  const[v,setV]=useState(0),[sel,setSel]=useState(null),[pr,setPr]=useState(null),[ov,setOv]=useState(null),[hn,setHn]=useState([]),[an,setAn]=useState(false),[fl,setFl]=useState(cfg.mode==="cpu"&&cfg.side==="b");
+  const T=cfg.time*60,[clk,setClk]=useState({w:T,b:T}),busy=useRef(false),done=useRef(false);
+  const fin=(w,why)=>{if(done.current)return;done.current=true;setOv({w,why});sfx("e");onEnd({w,mode:cfg.mode,lvl:cfg.lvl,side:cfg.side,n:g.history().length})};
+  const move=m=>{const r=g.move(m);if(!r)return;setSel(null);setHn([]);setV(x=>x+1);
+    if(g.in_checkmate())fin(r.color,"Mat!");else if(g.in_stalemate())fin("d","Pat — durang");else if(g.in_draw())fin("d","Durang (qoidalar bo‘yicha)");else sfx(g.in_check()?"k":r.captured?"c":"m")};
+  useEffect(()=>{if(ov||!cfg.time)return;const id=setInterval(()=>setClk(c=>{const t=g.turn();return{...c,[t]:Math.max(0,c[t]-1)}}),1000);return()=>clearInterval(id)},[ov,v]);
+  useEffect(()=>{if(cfg.time&&!ov&&(clk.w===0||clk.b===0))fin(clk.w===0?"b":"w","Vaqt tugadi")},[clk]);
+  useEffect(()=>{if(cfg.mode!=="cpu"||ov||g.turn()===cfg.side)return;busy.current=true;const id=setTimeout(()=>{const m=best(g.fen(),cfg.lvl);busy.current=false;if(m)move({from:m.from,to:m.to,promotion:m.promotion})},150);return()=>{clearTimeout(id);busy.current=false}},[v,ov]);
+  const click=sq=>{if(ov||pr||(cfg.mode==="cpu"&&g.turn()!==cfg.side))return;setHn([]);
+    const ms=sel?g.moves({square:sel,verbose:true}).filter(m=>m.to===sq):[];
+    if(ms.length){ms[0].promotion?setPr(ms[0]):move(ms[0]);return}
+    const p=g.get(sq);setSel(p&&p.color===g.turn()?sq:null)};
+  const tg=sel?g.moves({square:sel,verbose:true}).map(m=>m.to):[];
+  const undo=()=>{if(ov||busy.current)return;const n=cfg.mode==="cpu"?(g.turn()===cfg.side?2:1):1;if(g.history().length<n)return;for(let i=0;i<n;i++)g.undo();setSel(null);setHn([]);setV(x=>x+1)};
+  const hist=g.history({verbose:true}),last=hist[hist.length-1],san=hist.map(m=>m.san),caps={w:[],b:[]};hist.forEach(m=>m.captured&&caps[m.color].push(m.captured));
+  const mat=caps.w.reduce((a,c)=>a+V[c],0)-caps.b.reduce((a,c)=>a+V[c],0);
+  const hintBtn=()=>{if(ov||busy.current)return;const m=best(g.fen(),2);if(m)setHn([m.from,m.to])};
+  const top=fl?"w":"b",bot=top==="w"?"b":"w";
+  const nm=c=>cfg.mode==="cpu"?(c===cfg.side?name:"Kompyuter · "+LV[cfg.lvl]):(c==="w"?"Oq o‘yinchi":"Qora o‘yinchi");
+  const Bar=({c})=>h`<div class=${"flex items-center justify-between px-1 py-2 "+(g.turn()===c&&!ov?"text-[#d4af37]":"")} style=${{width:"var(--s)"}}><div><p class="font-medium text-sm">${nm(c)}</p><p class="text-lg leading-none h-6 tracking-tighter">${caps[c].map((x,i)=>h`<span key=${i} class=${c==="w"?"pb":"pw"} style=${{fontSize:"1.1rem",textShadow:"0 0 1px #888"}}>${GL[x]}</span>`)}<span class="text-xs mu ml-1">${(c==="w"?mat:-mat)>0?"+"+(c==="w"?mat:-mat)/100:""}</span></p></div>${cfg.time>0&&h`<span class="font-mono text-2xl card px-4 py-1">${fmt(clk[c])}</span>`}</div>`;
+  const ser=an?(()=>{const t=new Chess(),s=[0];hist.forEach(m=>{t.move(m);s.push(Math.max(-9,Math.min(9,ev(t)/100)))});return s})():[];
+  let bad=null;if(an&&ser.length>1){let w=0;ser.forEach((s,i)=>{if(!i)return;const d=(hist[i-1].color==="w"?1:-1)*(s-ser[i-1]);if(d<w){w=d;bad={i,d}}})}
+  const res=ov&&(ov.w==="d"?"Durang":ov.w==="w"?"Oq g‘alaba qozondi":"Qora g‘alaba qozondi");
+  return h`<div class="pg max-w-6xl mx-auto px-4 pt-24 pb-12 grid lg:grid-cols-[auto_1fr] gap-8 justify-center">
+    <div class="mx-auto"><${Bar} c=${top}/><${Board} g=${g} flip=${fl} sel=${sel} tg=${tg} last=${last} onSq=${click} hint=${hn}/><${Bar} c=${bot}/></div>
+    <div class="space-y-4 w-full max-w-md mx-auto lg:mx-0">
+      ${ov&&h`<div class="card p-5 border-[#d4af37]"><p class="font-serif text-2xl gt">${res}</p><p class="mu text-sm mt-1">${ov.why}</p></div>`}
+      <div class="grid grid-cols-2 gap-2"><button class="btn bg" onClick=${restart}>Qayta boshlash</button><button class="btn bo" onClick=${undo}>↶ Bekor qilish</button><button class="btn bo" onClick=${hintBtn}>💡 Maslahat</button><button class="btn bo" onClick=${()=>setFl(!fl)}>⇅ Aylantirish</button>
+      <button class="btn bo col-span-2" onClick=${()=>setAn(!an)}>${an?"Tahlilni yopish":"📊 O‘yin tahlili"}</button></div>
+      ${an&&h`<div class="card p-4"><p class="text-sm font-medium mb-2">Baho grafigi (oq foydasiga ↑)</p><svg viewBox="0 0 300 80" class="w-full"><line x1="0" y1="40" x2="300" y2="40" stroke="currentColor" opacity=".25"/><polyline fill="none" stroke="#d4af37" stroke-width="2" points=${ser.map((s,i)=>(i*300/Math.max(ser.length-1,1))+","+(40-s*4)).join(" ")}/></svg>
+        <p class="text-xs mu mt-2">${bad?"Eng katta xato: "+Math.ceil(bad.i/2)+". "+san[bad.i-1]+" ("+bad.d.toFixed(1)+")":"Katta xatolar topilmadi"} · taxminiy baho</p></div>`}
+      <div class="card p-4"><p class="font-medium mb-2">Yurishlar tarixi</p><div class="max-h-64 overflow-auto text-sm grid grid-cols-[2rem_1fr_1fr] gap-x-2 gap-y-1">${san.length?Array.from({length:Math.ceil(san.length/2)},(_,i)=>h`<${React.Fragment} key=${i}><span class="mu">${i+1}.</span><span>${san[2*i]}</span><span>${san[2*i+1]||""}</span><//>`):h`<span class="mu col-span-3">Hali yurish yo‘q</span>`}</div></div>
+    </div>
+    ${pr&&h`<div class="fixed inset-0 z-50 bg-black/70 grid place-items-center" onClick=${()=>setPr(null)}><div class="card p-6 bg-[#111] text-white"><p class="mb-4 text-center font-serif text-xl">Piyodani aylantiring</p><div class="flex gap-3">${["q","r","b","n"].map(p=>h`<button key=${p} class="w-16 h-16 rounded-xl text-5xl bg-[#ead9a7] hover:scale-110 transition ${g.turn()==="w"?"pw":"pb"}" onClick=${e=>{e.stopPropagation();const m=pr;setPr(null);move({from:m.from,to:m.to,promotion:p})}}>${GL[p]}</button>`)}</div></div></div>`}
+  </div>`;
+}
+/* ---- Puzzles ---- */
+const PZ=[["Orqa gorizontal mat","6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"],["Maktab mati","r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1"],["Bo‘g‘ilgan mat","6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1"],["Farzin bilan mat","7k/5Q2/6K1/8/8/8/8/8 w - - 0 1"],["Rux bilan mat","k7/8/1K6/8/8/8/8/7R w - - 0 1"]];
+function Puzzles({me,onSolve}){
+  const day=Math.floor(Date.now()/864e5)%PZ.length,[i,setI]=useState(day),[k,setK]=useState(0),[sel,setSel]=useState(null),[msg,setMsg]=useState(""),g=useRef(new Chess(PZ[day][1])).current;
+  const pick=n=>{g.load(PZ[n][1]);setI(n);setSel(null);setMsg("");setK(x=>x+1)};
+  const click=sq=>{if(msg==="ok")return;const ms=sel?g.moves({square:sel,verbose:true}).filter(m=>m.to===sq):[];
+    if(ms.length){g.move({from:ms[0].from,to:ms[0].to,promotion:"q"});if(g.in_checkmate()){setMsg("ok");SF.e();onSolve(i)}else{g.undo();setMsg("no");SF.c()}setSel(null);setK(x=>x+1);return}
+    const p=g.get(sq);setSel(p&&p.color===g.turn()?sq:null)};
+  return h`<div class="pg max-w-5xl mx-auto px-4 pt-24 pb-12 grid md:grid-cols-[auto_1fr] gap-8"><div class="mx-auto"><${Board} g=${g} sel=${sel} tg=${sel?g.moves({square:sel,verbose:true}).map(m=>m.to):[]} onSq=${click}/></div>
+    <div class="space-y-4"><h2 class="font-serif text-3xl">Shaxmat <span class="gt italic">masalalari</span></h2>
+    <div class="card p-5"><p class="text-xs tracking-widest uppercase text-[#d4af37]">${i===day?"Kunlik topshiriq":"Masala "+(i+1)}</p><p class="font-serif text-2xl mt-1">${PZ[i][0]}</p><p class="mu text-sm mt-2">Oq yuradi. Bir yurishda mat qo‘ying.</p>
+    ${msg==="ok"&&h`<p class="mt-3 text-green-500 font-medium">✓ To‘g‘ri! Mat qo‘ydingiz.</p>`}${msg==="no"&&h`<p class="mt-3 text-red-500">✗ Bu mat emas. Yana urinib ko‘ring.</p>`}</div>
+    <div class="flex flex-wrap gap-2">${PZ.map((p,n)=>h`<button key=${n} class=${"sg"+(i===n?" on":"")} onClick=${()=>pick(n)}>${me.pz.includes(n)?"✓ ":""}${n+1}${n===day?" ★":""}</button>`)}</div>
+    <p class="text-sm mu">Yechilgan: ${me.pz.length} / ${PZ.length} · ★ — bugungi masala</p><button class="btn bo" onClick=${()=>pick(i)}>Qayta urinish</button></div></div>`;
+}
+/* ---- Learn ---- */
+const RL=[["Shoh ♚","Har tomonga bir katak yuradi. Hujum ostidagi katakka yura olmaydi."],["Farzin ♛","Eng kuchli dona: gorizontal, vertikal va diagonal bo‘ylab istalgancha yuradi."],["Rux ♜","Gorizontal va vertikal bo‘ylab istalgancha katak yuradi."],["Fil ♝","Faqat diagonal bo‘ylab yuradi va doim bir xil rangli katakda qoladi."],["Ot ♞","“G” harfi shaklida yuradi va boshqa donalar ustidan sakray oladi."],["Piyoda ♟","Oldinga yuradi, diagonal bo‘ylab oladi. Oxirgi qatorga yetsa, dona bo‘lib aylanadi."],["Rokirovka","Shoh ikki katak rux tomon yuradi, rux uning ustidan o‘tadi. Shoh yoki rux oldin yurmagan va shoh shaxda bo‘lmasligi kerak."],["Anpassan","Qarshi piyoda ikki katak yurib, sizning piyodangiz yoniga kelsa, uni keyingi yurishdagina “o‘tib ketayotganda” olish mumkin."],["Mat va pat","Mat — shohga shax bor va qutulish yo‘q (g‘alaba). Pat — shax yo‘q, lekin yurish ham yo‘q (durang)."]];
+const OP=[["Italyan o‘yini","e4 e5 Nf3 Nc6 Bc4 Bc5".split(" "),"Markazni egallash va filni faol qo‘yish. Boshlovchilar uchun ajoyib."],["Ispan partiyasi","e4 e5 Nf3 Nc6 Bb5 a6".split(" "),"Eng klassik debyut: ot himoyachisiga bosim o‘tkazadi."],["Sitsiliya himoyasi","e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6".split(" "),"Qora uchun eng keskin javob: assimetrik o‘yin."],["Farzin gambiti","d4 d5 c4 e6 Nc3 Nf6".split(" "),"Piyoda qurbon qilib, markazda ustunlik olish."],["Fransuz himoyasi","e4 e6 d4 d5".split(" "),"Mustahkam, ammo pastroq harakatchan himoya."]];
+function Learn(){
+  const[t,setT]=useState("r"),[o,setO]=useState(0),[s,setS]=useState(0),[auto,setAuto]=useState(false);
+  useEffect(()=>{if(!auto)return;const id=setInterval(()=>setS(x=>{if(x>=OP[o][1].length){setAuto(false);return x}SF.m();return x+1}),900);return()=>clearInterval(id)},[auto,o]);
+  const g=new Chess();OP[o][1].slice(0,s).forEach(m=>g.move(m));
+  return h`<div class="pg max-w-5xl mx-auto px-4 pt-24 pb-12"><h2 class="font-serif text-3xl mb-5">Shaxmat <span class="gt italic">o‘rganish</span></h2>
+  <${Seg} o=${[["r","Qoidalar"],["o","Debyutlar"]]} v=${t} on=${setT}/>
+  ${t==="r"?h`<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">${RL.map(([a,b])=>h`<div key=${a} class="card p-5 hover:border-[#d4af37] transition"><h3 class="font-serif text-xl text-[#d4af37]">${a}</h3><p class="mu text-sm mt-2 leading-relaxed">${b}</p></div>`)}</div>`
+  :h`<div class="grid md:grid-cols-[auto_1fr] gap-8 mt-6"><div class="mx-auto"><${Board} g=${g}/></div><div class="space-y-4"><${Seg} o=${OP.map((p,i)=>[i,p[0]])} v=${o} on=${i=>{setO(i);setS(0);setAuto(false)}}/>
+  <div class="card p-5"><h3 class="font-serif text-2xl">${OP[o][0]}</h3><p class="mu text-sm mt-2">${OP[o][2]}</p><p class="mt-3 font-mono text-sm">${OP[o][1].map((m,i)=>(i%2?"":(i/2+1)+". ")+m).join(" ")}</p></div>
+  <div class="flex flex-wrap gap-2"><button class="btn bo" onClick=${()=>{setS(0);setAuto(false)}}>⏮</button><button class="btn bo" onClick=${()=>setS(Math.max(0,s-1))}>◀</button><button class="btn bo" onClick=${()=>setS(Math.min(OP[o][1].length,s+1))}>▶</button><button class="btn bg" onClick=${()=>{if(s>=OP[o][1].length)setS(0);setAuto(!auto)}}>${auto?"⏸ To‘xtatish":"▶ Avto"}</button></div></div></div>`}</div>`;
+}
+/* ---- Stats ---- */
+function Stats({db}){
+  const me=db.p[db.cur],tot=me.w+me.l+me.d,lb=Object.entries(db.p).sort((a,b)=>b[1].r-a[1].r);
+  return h`<div class="pg max-w-5xl mx-auto px-4 pt-24 pb-12 space-y-6"><h2 class="font-serif text-3xl">Profil va <span class="gt italic">reyting</span></h2>
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-3">${[["Reyting",me.r],["G‘alaba",me.w],["Mag‘lubiyat",me.l],["Durang",me.d],["G‘alaba %",tot?Math.round(me.w/tot*100):0]].map(([a,b])=>h`<div key=${a} class="card p-5 text-center"><p class="font-serif text-4xl gt">${b}</p><p class="mu text-xs mt-1 uppercase tracking-widest">${a}</p></div>`)}</div>
+  <div class="grid md:grid-cols-2 gap-6"><div class="card p-5"><h3 class="font-serif text-xl mb-3">Reyting jadvali <span class="text-xs mu font-sans">(shu qurilmadagi o‘yinchilar)</span></h3>${lb.map(([n,p],i)=>h`<div key=${n} class=${"flex justify-between py-2 border-b border-[var(--bd)] "+(n===db.cur?"text-[#d4af37]":"")}><span>${i+1}. ${n}</span><span class="font-mono">${p.r}</span></div>`)}</div>
+  <div class="card p-5"><h3 class="font-serif text-xl mb-3">So‘nggi o‘yinlar</h3>${me.g.length?me.g.slice(0,8).map((x,i)=>h`<div key=${i} class="flex justify-between py-2 border-b border-[var(--bd)] text-sm"><span>${x.mode==="cpu"?"Kompyuter · "+LV[x.lvl]:"Ikki kishilik"}</span><span class="mu">${x.n} yurish</span><span>${x.r}</span></div>`):h`<p class="mu text-sm">Hali o‘yin yo‘q</p>`}</div></div></div>`;
+}
+/* ---- App ---- */
+function App(){
+  const[db,setDb]=useState(()=>ld("cm1",{cur:"Mehmon",p:{Mehmon:{r:1000,w:0,l:0,d:0,g:[],pz:[]}},sound:true,theme:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark",time:10}));
+  const[pg,setPg]=useState("home"),[cfg,setCfg]=useState({mode:"cpu",lvl:1,side:"w",time:10}),[gk,setGk]=useState(0),[nn,setNn]=useState(""),[cf,setCf]=useState(false),snd=useRef(true);snd.current=db.sound;
+  useEffect(()=>{sv("cm1",db);document.documentElement.dataset.theme=db.theme},[db]);
+  const upd=f=>setDb(d=>{const n=JSON.parse(JSON.stringify(d));f(n,n.p[n.cur]);return n}),sfx=k=>snd.current&&SF[k]();
+  const onEnd=r=>upd((n,p)=>{let t;if(r.mode==="cpu"){const s=r.w==="d"?.5:r.w===r.side?1:0,ex=1/(1+Math.pow(10,(LR[r.lvl]-p.r)/400));p.r=Math.max(100,Math.round(p.r+32*(s-ex)));s===1?p.w++:s===0?p.l++:p.d++;t=s===1?"G‘alaba":s===0?"Mag‘lubiyat":"Durang"}else t=r.w==="d"?"Durang":r.w==="w"?"Oq yutdi":"Qora yutdi";p.g.unshift({mode:r.mode,lvl:r.lvl,n:r.n,r:t});p.g=p.g.slice(0,20)});
+  const start=()=>{const s=cfg.side==="r"?(Math.random()<.5?"w":"b"):cfg.side;setCfg({...cfg,side:s});setGk(k=>k+1);setPg("game")};
+  const go=(m)=>{setCfg(c=>({...c,mode:m}));setPg("setup")};
+  const NV=[["home","Bosh sahifa"],["setup","O‘yin"],["puz","Masalalar"],["learn","O‘rganish"],["stats","Reyting"],["set","Sozlamalar"]];
+  const me=db.p[db.cur];
+  return h`<${React.Fragment}>
+  <header class="fixed top-0 inset-x-0 z-40 card !rounded-none !border-x-0 !border-t-0 backdrop-blur" style=${{paddingTop:"env(safe-area-inset-top,0px)",background:"color-mix(in srgb,var(--bg) 80%,transparent)"}}><div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <button class="font-serif text-xl tracking-[.15em] flex items-center gap-2" onClick=${()=>setPg("home")}><span class="text-[#d4af37] text-2xl">♞</span>CHESS <span class="gt">MASTER</span></button>
+    <nav class="flex gap-1 overflow-x-auto text-sm">${NV.map(([k,l])=>h`<button key=${k} onClick=${()=>setPg(k)} class=${"px-3 py-1.5 rounded-full whitespace-nowrap transition "+(pg===k||(pg==="game"&&k==="setup")?"bg-[#d4af37] text-black":"mu hover:text-[#d4af37]")}>${l}</button>`)}</nav>
+    <button aria-label="Mavzu" class="text-xl" onClick=${()=>upd(n=>{n.theme=n.theme==="dark"?"light":"dark"})}>${db.theme==="dark"?"☀":"☾"}</button></div></header>
+  ${pg==="home"&&h`<section class="min-h-screen relative overflow-hidden grid place-items-center text-center px-6" style=${{background:"radial-gradient(ellipse at 50% 30%,rgba(212,175,55,.25),transparent 60%),repeating-conic-gradient(rgba(212,175,55,.06) 0 25%,transparent 0 50%) 0 0/90px 90px"}}>
+    <span class="absolute left-[6%] top-[22%] text-8xl text-[#d4af37]/30 pw" style=${{animation:"fl 7s ease-in-out infinite"}}>♞</span><span class="absolute right-[8%] bottom-[18%] text-9xl text-[#d4af37]/25" style=${{animation:"fl 9s ease-in-out infinite reverse"}}>♛</span>
+    <div class="pg relative"><p class="text-[#d4af37] tracking-[.4em] text-xs uppercase mb-5">Shoh o‘yini · 2026</p><h1 class="font-serif text-6xl md:text-8xl leading-none">CHESS<br/><span class="gt italic">MASTER</span></h1><p class="mu mt-6 max-w-md mx-auto">Haqiqiy qoidalar, kuchli kompyuter va shaxsiy reyting. Bugun usta bo‘lishni boshlang.</p>
+    <div class="mt-10 flex flex-wrap justify-center gap-3"><button class="btn bg" onClick=${()=>go("pvp")}>♟ Shaxmat o‘ynash</button><button class="btn bo" onClick=${()=>go("cpu")}>🖥 Kompyuter bilan</button><button class="btn bo" onClick=${()=>setPg("puz")}>🧩 Masalalar</button><button class="btn bo" onClick=${()=>setPg("learn")}>📖 O‘rganish</button></div></div></section>`}
+  ${pg==="setup"&&h`<div class="pg max-w-xl mx-auto px-4 pt-28 pb-12"><h2 class="font-serif text-3xl mb-6">Yangi <span class="gt italic">o‘yin</span></h2><div class="card p-6 space-y-6">
+    <div><p class="mu text-sm mb-2">Rejim</p><${Seg} o=${[["cpu","Kompyuterga qarshi"],["pvp","Ikki kishilik"]]} v=${cfg.mode} on=${m=>setCfg({...cfg,mode:m})}/></div>
+    ${cfg.mode==="cpu"&&h`<div><p class="mu text-sm mb-2">Qiyinlik</p><${Seg} o=${LV.map((l,i)=>[i,l])} v=${cfg.lvl} on=${l=>setCfg({...cfg,lvl:l})}/></div><div><p class="mu text-sm mb-2">Siz o‘ynaysiz</p><${Seg} o=${[["w","Oq"],["b","Qora"],["r","Tasodifiy"]]} v=${cfg.side} on=${s=>setCfg({...cfg,side:s})}/></div>`}
+    <div><p class="mu text-sm mb-2">Vaqt (daqiqa)</p><${Seg} o=${[[0,"Cheksiz"],[3,"3"],[5,"5"],[10,"10"],[15,"15"]]} v=${cfg.time} on=${t=>setCfg({...cfg,time:t})}/></div>
+    <button class="btn bg w-full" onClick=${start}>O‘yinni boshlash →</button></div></div>`}
+  ${pg==="game"&&h`<${Game} key=${gk} cfg=${cfg} sfx=${sfx} onEnd=${onEnd} name=${db.cur} restart=${start}/>`}
+  ${pg==="puz"&&h`<${Puzzles} me=${me} onSolve=${i=>upd((n,p)=>{if(!p.pz.includes(i))p.pz.push(i)})}/>`}
+  ${pg==="learn"&&h`<${Learn}/>`}
+  ${pg==="stats"&&h`<${Stats} db=${db}/>`}
+  ${pg==="set"&&h`<div class="pg max-w-xl mx-auto px-4 pt-28 pb-12"><h2 class="font-serif text-3xl mb-6"><span class="gt italic">Sozlamalar</span></h2><div class="card p-6 space-y-6">
+    <div><p class="mu text-sm mb-2">Ovoz effektlari</p><${Seg} o=${[[true,"Yoqilgan"],[false,"O‘chirilgan"]]} v=${db.sound} on=${s=>upd(n=>{n.sound=s;if(s)tone(600,.1)})}/></div>
+    <div><p class="mu text-sm mb-2">Mavzu</p><${Seg} o=${[["dark","Qorong‘i"],["light","Yorug‘"]]} v=${db.theme} on=${t=>upd(n=>{n.theme=t})}/></div>
+    <div><p class="mu text-sm mb-2">O‘yinchi profili</p><${Seg} o=${Object.keys(db.p).map(k=>[k,k])} v=${db.cur} on=${c=>upd(n=>{n.cur=c})}/>
+    <div class="flex gap-2 mt-3"><input class="flex-1" placeholder="Yangi o‘yinchi ismi" maxlength="16" value=${nn} onInput=${e=>setNn(e.target.value)}/><button class="btn bo" onClick=${()=>{const x=nn.trim();if(x.length<2||db.p[x])return;upd(n=>{n.p[x]={r:1000,w:0,l:0,d:0,g:[],pz:[]};n.cur=x});setNn("")}}>Qo‘shish</button></div></div>
+    <button class="btn bo w-full !border-red-500/60 text-red-500" onClick=${()=>{if(!cf){setCf(true);setTimeout(()=>setCf(false),4000);return}setCf(false);setDb({cur:"Mehmon",p:{Mehmon:{r:1000,w:0,l:0,d:0,g:[],pz:[]}},sound:true,theme:db.theme,time:10})}}>${cf?"Aniq o‘chirilsinmi? Yana bosing":"Barcha ma’lumotlarni tozalash"}</button></div></div>`}
+  <//>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h`<${App}/>`);
+</script>
+</body>
+</html>
